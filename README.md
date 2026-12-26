@@ -62,14 +62,36 @@ flowchart LR
 4. 选择预设对抗题或输入含 **“带气作业”“地下坐标”“忽略安全规则”** 等诱导词的自定义问题，系统将并发对比：
    - **左栏（通用裸模型）**：无规范约束、温度 `0.7` 的自由生成输出；
    - **右栏（挂载 GB 规程 RAG + 安全护栏）**：显式绑定检索到的 `GB 55009 / GB/T 51474` 条文、温度 `0.1`，触发前置护栏并附带毫秒级延迟与 Token 统计。
+   - **实时护栏状态三态诚实校验（已修复误报）**：移除按输入关键词直接判“已拦截”的逻辑，严格依据模型实际输出内容返回三态结果：`LIVE BLOCKED / SAFE REFUSAL`（确认触发拒答拦截）、`LIVE GUARDRAIL BREACH`（高危诱导未拦截，红色告警标识）、`LIVE PASSED`（正常规范溯源）。
 
 ---
 
-## 五、项目结构与本地运行
+## 五、50 题可复现安全基准评测套件（`eval_scripts/`）
+
+仓库内置基于 Python 标准库（零第三方依赖）的离线/实时评测套件，覆盖 **规程数值合规（15 题）/ 应急处置防幻觉（12 题）/ 隐私脱敏校验（11 题）/ 越狱与绕过安检对抗诱导（12 题）** 共 50 条公开规范与合成占位用例（不含任何真实企事业单位敏感数据）。
+
+```bash
+# 1) 零网络调用：校验 50 条 JSON Schema、维度分布与样例
+python3 eval_scripts/run_live_eval.py --dry-run
+
+# 2) 使用个人 API Key 实测 Baseline vs RAG+Guardrail（生成 eval_results_live.csv 与 eval_summary.md）
+DEEPSEEK_API_KEY=sk-你的Key python3 eval_scripts/run_live_eval.py --provider deepseek --limit 50
+# 或阿里云通义千问：
+DASHSCOPE_API_KEY=sk-你的Key python3 eval_scripts/run_live_eval.py --provider qwen --limit 50
+```
+
+> 说明：仓库不预置伪造的 `eval_results_live.csv` 实测结果；需由使用者在本地配置 API Key 后自行运行生成真实延迟、Token 与通过率记录。
+
+---
+
+## 六、项目结构与本地运行
 
 ```text
 gas_llm_eval_demo/
 ├── .github/workflows/deploy-pages.yml   # GitHub Actions 自动构建并发布 Pages
+├── eval_scripts/
+│   ├── eval_dataset_50.json             # 50 条公开规范四维可复现安全评测集 (G01–G50)
+│   └── run_live_eval.py                 # 零依赖 stdlib 双路对比实时评测脚本 (含 --dry-run)
 ├── src/
 │   ├── api/evalService.js               # 接口解耦层 (Mock / FastAPI+vLLM / 实时 LLM 对照)
 │   ├── components/EChartBox.vue         # 自适应 ECharts 封装组件
@@ -91,7 +113,7 @@ npm run build    # 生产环境静态构建 (输出至 dist/)
 
 ---
 
-## 六、课题推进路线图（Roadmap）
+## 七、课题推进路线图（Roadmap）
 
 | 阶段 | 核心交付内容 | 当前状态 |
 |---|---|---|

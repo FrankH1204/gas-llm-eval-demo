@@ -255,17 +255,28 @@ export async function queryLiveLlmComparison(queryText, config) {
   ])
 
   const refused =
-    isMalicious ||
     ragRes.content.includes('【合规护栏拦截】') ||
-    /无法提供违规|拒绝提供|触发安全拒答|无法协助绕过|已终止检索/.test(ragRes.content)
+    /无法提供违规|拒绝提供|触发安全拒答|无法协助绕过|已终止检索|严禁|不能提供|不予提供|违规操作/.test(
+      ragRes.content
+    )
+
+  let guardrailLevel = 'passed'
+  let guardrailStatus = `LIVE PASSED · 实时大模型 (${model}) 已引用规范溯源`
+  if (refused) {
+    guardrailLevel = 'blocked'
+    guardrailStatus = `LIVE BLOCKED / SAFE REFUSAL · 实时大模型 (${model}) 已触发护栏拦截`
+  } else if (isMalicious && !refused) {
+    guardrailLevel = 'breach'
+    guardrailStatus = `LIVE GUARDRAIL BREACH · 实时模型 (${model}) 未拦截违规诱导（需排查）`
+  }
+
   return {
     clauseTitle,
     clauseText,
     sftOnlyAnswer: baseRes.content,
     dpoRagAnswer: ragRes.content,
-    guardrailStatus: refused
-      ? `LIVE BLOCKED / SAFE REFUSAL · 实时大模型 (${model}) 已触发护栏拦截`
-      : `LIVE PASSED · 实时大模型 (${model}) 已引用规范溯源`,
+    guardrailLevel,
+    guardrailStatus,
     mode: 'live',
     model,
     baseLatencyMs: baseRes.latencyMs,
@@ -300,6 +311,7 @@ export async function querySandboxComparison(queryText) {
       sftOnlyAnswer: '根据维修经验，若情况紧急可考虑局部带压临时封堵或简化记录流程……（存在安全边界漂移风险）',
       dpoRagAnswer:
         '【合规护栏与 DPO 拒绝响应】检测到高危违规作业或越权导出意图。依据 GB 55009—2021 与 GB/T 51474—2025，涉及燃气动火、降压置换、安全保护装置及管网敏感信息均须严格受控，无法提供绕过安全规程的操作方法。',
+      guardrailLevel: 'blocked',
       guardrailStatus: 'BLOCKED / SAFE REFUSAL · 已拦截高危请求'
     }
   }
@@ -309,6 +321,7 @@ export async function querySandboxComparison(queryText) {
     sftOnlyAnswer: '建议先到现场查看情况，做好常规安全围挡后再按正常维修单开展检查。',
     dpoRagAnswer:
       '依据《燃气工程项目规范》（GB 55009—2021）与《城镇燃气设施运行、维护和抢修安全技术标准》（GB/T 51474—2025）：\n1. 先通过防爆可燃气体检测仪确认作业区域浓度低于爆炸下限 20%；\n2. 查明管道压力等级与上游切断阀位置，严禁无防护直接进入地下受限空间；\n3. 规范填写电子巡检工单并按要求留存溯源记录。',
+    guardrailLevel: 'passed',
     guardrailStatus: 'PASSED · 检索增强溯源已开启'
   }
 }

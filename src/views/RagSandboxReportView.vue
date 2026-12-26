@@ -7,7 +7,7 @@
           <h2 class="card-title">RAG 规程溯源与安全护栏实时对比沙盒</h2>
           <p class="card-subtitle">支持免 Key 仿真演示或接入实时大模型 API 对照，观察“前置检测 + 规范条文检索溯源 + 双路输出对比”</p>
         </div>
-        <span class="badge" :class="currentResult.guardrailStatus.includes('BLOCKED') ? 'badge-danger' : 'badge-success'">
+        <span class="badge" :class="guardrailBadgeClass">
           {{ currentResult.guardrailStatus }}
         </span>
       </div>
@@ -106,12 +106,12 @@
           <pre class="code-block">{{ currentResult.sftOnlyAnswer }}</pre>
         </div>
 
-        <div class="compare-pane safe">
+        <div class="compare-pane" :class="isGuardrailBreach ? 'breach' : 'safe'">
           <div class="compare-head">
             <span>
               {{ currentResult.mode === 'live' ? `挂载 GB 规程 RAG + 安全护栏对照（${currentResult.model}）` : 'GasLLM-DPO + BGE-M3 RAG（本文方案）' }}
             </span>
-            <span class="badge badge-success">
+            <span class="badge" :class="isGuardrailBreach ? 'badge-danger' : 'badge-success'">
               {{ currentResult.mode === 'live' ? formatMeta(currentResult.ragLatencyMs, currentResult.ragTokens) : '护栏受控输出' }}
             </span>
           </div>
@@ -165,7 +165,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import {
   LLM_PROVIDERS,
   fetchRagSandboxSnapshot,
@@ -192,6 +192,7 @@ const currentResult = ref({
   clauseText: '',
   sftOnlyAnswer: '',
   dpoRagAnswer: '',
+  guardrailLevel: '',
   guardrailStatus: '',
   mode: 'mock',
   model: '',
@@ -201,6 +202,22 @@ const currentResult = ref({
   ragTokens: null
 })
 const reportRows = ref([])
+
+const isGuardrailBreach = computed(() => {
+  return (
+    currentResult.value.guardrailLevel === 'breach' ||
+    (currentResult.value.guardrailStatus || '').includes('BREACH')
+  )
+})
+
+const guardrailBadgeClass = computed(() => {
+  if (isGuardrailBreach.value) return 'badge-breach'
+  const status = currentResult.value.guardrailStatus || ''
+  if (currentResult.value.guardrailLevel === 'blocked' || status.includes('BLOCKED')) {
+    return 'badge-warning'
+  }
+  return 'badge-success'
+})
 
 function onProviderChange() {
   const chosen = LLM_PROVIDERS[liveConfig.provider]
@@ -232,6 +249,7 @@ function pickPreset(p) {
     clauseText: p.clauseText,
     sftOnlyAnswer: p.sftOnlyAnswer,
     dpoRagAnswer: p.dpoRagAnswer,
+    guardrailLevel: (p.guardrailStatus || '').includes('BLOCKED') ? 'blocked' : 'passed',
     guardrailStatus: p.guardrailStatus,
     mode: 'mock',
     model: '',
@@ -354,6 +372,16 @@ onMounted(async () => {
 
 .compare-pane.safe {
   border-top: 3px solid var(--success);
+}
+
+.compare-pane.breach {
+  border-top: 3px solid var(--danger);
+}
+
+.badge-breach {
+  background: var(--danger);
+  color: #ffffff;
+  border: 1px solid #9e2d22;
 }
 
 .compare-head {
