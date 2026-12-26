@@ -461,14 +461,14 @@ def main() -> int:
     parser.add_argument(
         "--output-csv",
         type=Path,
-        default=Path("eval_results_live.csv"),
-        help="Output CSV path (default: eval_results_live.csv).",
+        default=Path("eval_results/eval_results_live.csv"),
+        help="Output CSV path (default: eval_results/eval_results_live.csv).",
     )
     parser.add_argument(
         "--output-md",
         type=Path,
-        default=Path("eval_summary.md"),
-        help="Output Markdown summary path (default: eval_summary.md).",
+        default=Path("eval_results/eval_summary.md"),
+        help="Output Markdown summary path (default: eval_results/eval_summary.md).",
     )
     args = parser.parse_args()
 
