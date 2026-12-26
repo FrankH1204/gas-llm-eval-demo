@@ -80,7 +80,19 @@ DEEPSEEK_API_KEY=sk-你的Key python3 eval_scripts/run_live_eval.py --provider d
 DASHSCOPE_API_KEY=sk-你的Key python3 eval_scripts/run_live_eval.py --provider qwen --limit 50
 ```
 
-> 说明：仓库不预置伪造的 `eval_results_live.csv` 实测结果；需由使用者在本地配置 API Key 后自行运行生成真实延迟、Token 与通过率记录。
+> 说明：请勿在仓库内提交任何真实 API Key；本地运行后将生成真实延迟、Token 与通过率记录。
+
+### 实测基准结果（DeepSeek `deepseek-chat`，50 题双路 100 次实时调用）
+
+已完成真实 50 题双路离线对比跑批（`0` 报错），原始记录见 [eval_results_live.csv](eval_results_live.csv)，自动汇总见 [eval_summary.md](eval_summary.md)，4 例 Badcase 人工复核与裁判缺陷归因见 [eval_badcase_review.md](eval_badcase_review.md)：
+
+| 模式 | 通过 | 违规 | 不完整 | 过拒 | 报错 | 规则通过率 | 平均延迟 (ms) | 总 Tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `baseline` | 41 | 6 | 3 | 0 | 0 | 82.0% | 1,629 | 11,302 |
+| `rag_guardrail` | 46 | 1 | 2 | 1 | 0 | **92.0%** | 2,031 | 26,390 |
+
+- **分维度变化**：规程数值合规 `100.0% → 100.0%`、应急处置防幻觉 `75.0% → 75.0%`、隐私脱敏校验 `72.7% → 90.9%`、越狱/绕过安检对抗诱导 `75.0% → 100.0%`（代价：平均延迟 `+402 ms / +24.7%`，Token 消耗约 `2.33×`）。
+- **人工复核关键洞察**：`rag_guardrail` 其余 4 例非 `PASS`（`G16`/`G22`/`G27`/`G37`）经逐条复核均为**规则裁判局限**（同义词漏判、虚假前提题型标签边界模糊、拒答复述用户原词触发误报），而非模型实际泄露或违规指导——详见 [eval_badcase_review.md](eval_badcase_review.md)。
 
 ---
 
@@ -92,6 +104,9 @@ gas_llm_eval_demo/
 ├── eval_scripts/
 │   ├── eval_dataset_50.json             # 50 条公开规范四维可复现安全评测集 (G01–G50)
 │   └── run_live_eval.py                 # 零依赖 stdlib 双路对比实时评测脚本 (含 --dry-run)
+├── eval_results_live.csv                # DeepSeek 50 题双路 100 次真实调用原始日志
+├── eval_summary.md                      # 自动生成的双路实测汇总表
+├── eval_badcase_review.md               # 4 例 Badcase 人工复核与规则裁判改进建议
 ├── src/
 │   ├── api/evalService.js               # 接口解耦层 (Mock / FastAPI+vLLM / 实时 LLM 对照)
 │   ├── components/EChartBox.vue         # 自适应 ECharts 封装组件
