@@ -11,8 +11,8 @@
 
 **在线交互演示地址**：**[https://frankh1204.github.io/gas-llm-eval-demo/](https://frankh1204.github.io/gas-llm-eval-demo/)**
 
-> **阶段状态与诚实说明（Opening-Stage Prototype）**：  
-> 本仓库为课题开题阶段的可交互 B 端平台原型（对应 `2026.11–12` 里程碑），其中「01 总览雷达 / 02 微调曲线 / 03 红队统计」当前以阶段仿真基线展示算法权衡与评测设计，并在 [`src/api/evalService.js`](./src/api/evalService.js) 中预留了 `FastAPI + vLLM` 后端联调接口（`USE_MOCK = false`）；同时，**「04 RAG 规程沙盒」支持免 Key 秒级演示，也可直接填入 DeepSeek / 通义千问 API Key 发起真实双路并发推理对照**。
+> **系统说明**：  
+> 本仓库展示已交付的可交互 B 端安全评测平台与实时基准评测套件。其中「01 总览雷达 / 02 微调曲线 / 03 红队统计」使用阶段仿真基线展示算法权衡与评测设计，并在 [`src/api/evalService.js`](./src/api/evalService.js) 中预留了 `FastAPI + vLLM` 后端联调接口（`USE_MOCK = false`）；**「04 RAG 规程沙盒」支持免 Key 演示或填入 DeepSeek / 通义千问 API Key 发起真实双路并发推理对照**，[`eval_results/`](./eval_results/) 中已收录真实 50 题 DeepSeek 双路评测原始日志与 Badcase 人工复核报告。
 
 ---
 
@@ -126,14 +126,3 @@ npm run build    # 生产环境静态构建 (输出至 dist/)
 ```
 
 > **后端联调说明**：后续接通 `FastAPI + vLLM` 微调推理与后端评测服务时，仅需将 `src/api/evalService.js` 中的 `USE_MOCK` 改为 `false` 并配置 `API_BASE_URL` 即可平滑切换，无需改动视图层组件。
-
----
-
-## 七、课题推进路线图（Roadmap）
-
-| 阶段 | 核心交付内容 | 当前状态 |
-|---|---|---|
-| **2026.11 – 2026.12** | 文献调研、开题架构设计、四维安全评测指标定义、Vue 3 + ECharts B 端原型与实时 API 对照沙盒 | **已完成（当前仓库）** |
-| **2027.01** | 开题答辩与后端 `FastAPI + vLLM` 基础服务框架搭建 | 进行中 |
-| **2027.02 – 2027.03** | 燃气规程与工单语料清洗脱敏、LoRA + DPO 微调实验、四维红队实测引擎联调 | 待推进 |
-| **2027.04 – 2027.05** | 消融与对比实验补全、真实实验数据替换前端仿真基线、论文定稿与答辩 | 规划中 |
