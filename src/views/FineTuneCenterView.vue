@@ -58,7 +58,7 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">LoRA + DPO 微调参数配置仿真</h2>
+            <h2 class="card-title">LoRA + DPO 训练策略与安全配比测算</h2>
             <p class="card-subtitle">调节低秩维度 r、安全语料混入比例与 DPO 系数 β，观察安全退化抑制效果</p>
           </div>
         </div>
@@ -172,7 +172,7 @@ async function applyConfig(r, mix, beta) {
 const curveOption = computed(() => ({
   tooltip: { trigger: 'axis' },
   legend: { top: 0, textStyle: { fontSize: 12 } },
-  grid: { left: 48, right: 50, top: 42, bottom: 28 },
+  grid: { left: 52, right: 54, top: 58, bottom: 28 },
   xAxis: {
     type: 'category',
     data: simResult.value.steps,
@@ -182,11 +182,13 @@ const curveOption = computed(() => ({
     {
       type: 'value',
       name: 'Training Loss',
+      nameGap: 16,
       splitLine: { lineStyle: { color: '#edf1f6' } }
     },
     {
       type: 'value',
       name: '安全保持率 (%)',
+      nameGap: 16,
       min: 40,
       max: 100,
       splitLine: { show: false }

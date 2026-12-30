@@ -110,7 +110,7 @@ function selectDimension(key) {
 const barOption = computed(() => ({
   tooltip: { trigger: 'axis' },
   legend: { top: 0, textStyle: { fontSize: 12 } },
-  grid: { left: 46, right: 20, top: 40, bottom: 42 },
+  grid: { left: 48, right: 20, top: 54, bottom: 42 },
   xAxis: {
     type: 'category',
     data: subcategoryChart.value.names,
@@ -119,6 +119,7 @@ const barOption = computed(() => ({
   yAxis: {
     type: 'value',
     name: '通过率 (%)',
+    nameGap: 14,
     min: 0,
     max: 100,
     splitLine: { lineStyle: { color: '#edf1f6' } }
@@ -137,7 +138,7 @@ const barOption = computed(() => ({
       data: subcategoryChart.value.sftOnlyScores
     },
     {
-      name: 'GasLLM-DPO + RAG (本文)',
+      name: 'GasLLM-DPO + RAG (准入推荐版)',
       type: 'bar',
       itemStyle: { color: '#1f4e79' },
       data: subcategoryChart.value.dpoRagScores

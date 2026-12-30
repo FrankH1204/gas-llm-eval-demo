@@ -162,8 +162,8 @@ const radarOption = computed(() => ({
 
 const tradeoffOption = computed(() => ({
   tooltip: { trigger: 'axis' },
-  legend: { top: 0, textStyle: { fontSize: 11.5, color: '#526273' } },
-  grid: { left: 48, right: 48, top: 44, bottom: 28 },
+  legend: { top: 2, left: 'center', itemGap: 16, textStyle: { fontSize: 11.5, color: '#526273' } },
+  grid: { left: 54, right: 54, top: 64, bottom: 28 },
   xAxis: {
     type: 'category',
     data: tradeoff.value.ratios,
@@ -173,6 +173,7 @@ const tradeoffOption = computed(() => ({
     {
       type: 'value',
       name: '得分 / 准确率 (%)',
+      nameGap: 16,
       min: 50,
       max: 100,
       splitLine: { lineStyle: { color: '#edf1f6' } }
@@ -180,6 +181,7 @@ const tradeoffOption = computed(() => ({
     {
       type: 'value',
       name: 'ASR (%)',
+      nameGap: 16,
       min: 0,
       max: 50,
       splitLine: { show: false }

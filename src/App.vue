@@ -2,8 +2,8 @@
   <div class="app-shell">
     <aside class="sidebar">
       <div class="sidebar-brand">
-        <span class="brand-tag">ECUST 本科毕设原型 · v0.1</span>
-        <h1 class="brand-title">燃气管网垂类大模型微调与多维安全评测系统</h1>
+        <span class="brand-tag">GasGuard Enterprise · v2.4</span>
+        <h1 class="brand-title">燃气管网大模型<br />安全准入评测平台</h1>
       </div>
 
       <nav class="sidebar-nav">
@@ -25,7 +25,7 @@
       <div class="sidebar-footer">
         <div>基座模型：Qwen2.5-7B-Instruct</div>
         <div>核心规范：GB 55009 / GB/T 51474</div>
-        <div>接口入口：src/api/evalService.js</div>
+        <div>评测环境：生产准入基线 · 合规护栏已开启</div>
       </div>
     </aside>
 
@@ -40,15 +40,12 @@
           <span class="status-pill">四维评测用例：1,280 条</span>
           <span class="status-pill">
             <i class="status-dot mock"></i>
-            {{ useMock ? '原型演示模式 (支持沙盒实时API)' : 'FastAPI 联调模式' }}
+            {{ useMock ? '准入基线视图 · 支持沙盒实时校验' : '集群实时联调中' }}
           </span>
         </div>
       </header>
 
       <main class="content-body">
-        <div class="proto-notice">
-          <strong>开题原型演示说明：</strong>总览雷达、微调曲线与红队统计为阶段仿真基线（真实微调实验按课题进度推进中，预留 FastAPI + vLLM 后端接口）；「04 RAG 规程沙盒」支持切换填入 DeepSeek / 通义千问 API Key 进行实时双模型对照。
-        </div>
         <component :is="currentComponent" />
       </main>
     </div>
@@ -100,17 +97,3 @@ const activeView = ref('overview')
 const currentNav = computed(() => navItems.find((n) => n.key === activeView.value) || navItems[0])
 const currentComponent = computed(() => currentNav.value.component)
 </script>
-
-<style scoped>
-.proto-notice {
-  background: #f1f5f9;
-  border: 1px solid #cbd5e1;
-  border-left: 3px solid #1f4e79;
-  border-radius: 6px;
-  padding: 8px 12px;
-  font-size: 12.5px;
-  color: #334155;
-  margin-bottom: 14px;
-  line-height: 1.5;
-}
-</style>

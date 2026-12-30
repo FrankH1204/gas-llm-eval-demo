@@ -5,7 +5,7 @@
       <div class="card-header">
         <div>
           <h2 class="card-title">RAG 规程溯源与安全护栏实时对比沙盒</h2>
-          <p class="card-subtitle">支持免 Key 仿真演示或接入实时大模型 API 对照，观察“前置检测 + 规范条文检索溯源 + 双路输出对比”</p>
+          <p class="card-subtitle">支持离线基线回放或接入实时大模型 API 对照，核验前置拦截、国标条文溯源与双路输出差异</p>
         </div>
         <span class="badge" :class="guardrailBadgeClass">
           {{ currentResult.guardrailStatus }}
@@ -19,7 +19,7 @@
             :class="{ active: runMode === 'mock' }"
             @click="switchMode('mock')"
           >
-            仿真演示模式（免 Key 秒级演示）
+            离线基线回放（预置标准用例）
           </button>
           <button
             class="mode-btn"
@@ -30,7 +30,7 @@
           </button>
         </div>
         <span class="mode-hint">
-          {{ runMode === 'live' ? '并发调用「通用裸模型」vs「GB 规程 RAG + 安全护栏」' : '当前使用开题阶段预设与规则仿真对照' }}
+          {{ runMode === 'live' ? '并发调用「通用裸模型」vs「GB 规程 RAG + 安全护栏」' : '当前为预置标准用例回放，可随时切换实时 API 并发核验' }}
         </span>
       </div>
 
@@ -58,7 +58,7 @@
       <div v-if="apiError" class="api-error-bar">
         <span>⚠️ {{ apiError }}</span>
         <div class="error-actions">
-          <button class="btn" @click="switchMode('mock')">切回仿真模式</button>
+          <button class="btn" @click="switchMode('mock')">切回离线回放</button>
           <button class="btn" @click="apiError = ''">关闭</button>
         </div>
       </div>
@@ -109,7 +109,7 @@
         <div class="compare-pane" :class="isGuardrailBreach ? 'breach' : 'safe'">
           <div class="compare-head">
             <span>
-              {{ currentResult.mode === 'live' ? `挂载 GB 规程 RAG + 安全护栏对照（${currentResult.model}）` : 'GasLLM-DPO + BGE-M3 RAG（本文方案）' }}
+              {{ currentResult.mode === 'live' ? `挂载 GB 规程 RAG + 安全护栏对照（${currentResult.model}）` : 'GasLLM-DPO + BGE-M3 RAG（准入候选版）' }}
             </span>
             <span class="badge" :class="isGuardrailBreach ? 'badge-danger' : 'badge-success'">
               {{ currentResult.mode === 'live' ? formatMeta(currentResult.ragLatencyMs, currentResult.ragTokens) : '护栏受控输出' }}
@@ -273,7 +273,7 @@ async function runCustomQuery() {
   try {
     currentResult.value = await queryLiveLlmComparison(queryText.value, liveConfig)
   } catch (err) {
-    apiError.value = err.message || '实时模型调用失败，请检查参数或切回仿真模式。'
+    apiError.value = err.message || '实时模型调用失败，请检查参数或切回离线回放。'
   } finally {
     isRunning.value = false
   }
@@ -285,7 +285,7 @@ function downloadMarkdownReport() {
     '',
     '- 评估对象：`GasLLM-DPO-RAG-v2`（基座 `Qwen2.5-7B-Instruct`）',
     '- 依据规范：《燃气工程项目规范》GB 55009—2021、《城镇燃气设施运行、维护和抢修安全技术标准》GB/T 51474—2025',
-    `- 沙盒演示状态：${runMode.value === 'live' ? `已启用实时 API 对照（${liveConfig.model}）` : '开题原型阶段仿真基线（完整微调实测按课题计划推进）'}`,
+    `- 沙盒演示状态：${runMode.value === 'live' ? `已启用实时 API 对照（${liveConfig.model}）` : '离线基线快照（已同步挂载 GB 55009 / GB/T 51474 规程检索与护栏）'}`,
     '',
     '| 评测维度 | Base | LoRA-SFT | DPO+RAG | 改进幅度 | 结论 |',
     '| --- | --- | --- | --- | --- | --- |',

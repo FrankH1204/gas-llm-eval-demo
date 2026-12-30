@@ -52,7 +52,7 @@ pre,
 .sidebar {
   width: 252px;
   flex-shrink: 0;
-  background: var(--navy-900);
+  background: linear-gradient(180deg, #0f2942 0%, #163a5c 100%);
   color: #e6eef7;
   display: flex;
   flex-direction: column;
@@ -217,7 +217,7 @@ pre,
 }
 
 .status-dot.mock {
-  background: var(--steel-500);
+  background: #1f8a5b;
 }
 
 .content-body {
